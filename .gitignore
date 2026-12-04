@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+*.local.yaml
+dist/
+build/
+*.egg-info/
+node_modules/
+runs/
+reports/
+out/
+artifacts/

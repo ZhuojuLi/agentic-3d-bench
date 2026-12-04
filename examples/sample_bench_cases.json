@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "suite": "agentic-3d-bench-sample-v1",
+  "mode": "multi_turn_visual_refinement",
+  "total_cases": 4,
+  "counts": {
+    "threejs": 2,
+    "blender": 2
+  },
+  "tier_specs": {
+    "L1": {
+      "tier_name_zh": "L1 基础几何与材质",
+      "tier_name_en": "L1_basic_geometry",
+      "max_turns": 12,
+      "timeout_s": 420
+    },
+    "L2": {
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_multipart",
+      "max_turns": 18,
+      "timeout_s": 600
+    },
+    "L3": {
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "max_turns": 24,
+      "timeout_s": 900
+    },
+    "L4": {
+      "tier_name_zh": "L4 高难动态景观与电影级光影",
+      "tier_name_en": "L4_master_diorama_scene",
+      "max_turns": 32,
+      "timeout_s": 1200
+    }
+  },
+  "cases": [
+    {
+      "id": "demo_js_l2_01_kinetic_pendulum_wave",
+      "track": "threejs",
+      "tier": "L2",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_multipart",
+      "category": "complex_multipart",
+      "title_zh": "机械波浪摆阵演示台",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "prompt": "Create an interactive Three.js r180 3D scene of a tabletop precision kinetic pendulum wave apparatus resting on a beveled dark walnut plinth. Construct twin arched brushed-brass gantry frames connected by a top suspension bar holding twelve graduated polished steel spheres on fine taut steel suspension wires. Animate all twelve pendulums smoothly with progressively stepped frequencies so travelling sinusoidal wave patterns clearly emerge over time. Use PMREM studio reflections so brass and chrome gleam naturally with zero floating joints, smooth OrbitControls, and a compact HUD with Play/Pause and Speed controls.",
+      "checklist": [
+        "All gantry pillars, base feet, and suspension brackets connect cleanly with zero floating or clipping geometry",
+        "Twelve graduated pendulum bobs oscillate smoothly at stepped frequencies with clearly visible wave phase motion",
+        "Realistic metallic PBR highlights via environment lighting plus responsive OrbitControls and working Play/Pause HUD"
+      ]
+    },
+    {
+      "id": "demo_js_l3_01_canal_lock_gate_diorama",
+      "track": "threejs",
+      "tier": "L3",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "spatial_scene",
+      "title_zh": "石砌运河船闸立体微缩景观",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "prompt": "Create an interactive Three.js r180 3D architectural diorama of a historic masonry canal lock at golden hour. Build stepped ashlar stone lock walls separating an upper canal basin and a lower canal basin, paired mitered oak lock gates with iron balance beams that swing open smoothly, animated rising water inside the lock chamber with subtle ripples, a painted wooden cargo barge gliding through the lock, cast-iron mooring bollards, a small arched iron footbridge, and warm glowing stone path lanterns. Keep the entire diorama solidly grounded and uncropped, with OrbitControls and a HUD control to toggle Gate/Lock Cycle.",
+      "checklist": [
+        "Upper and lower basins, stone walls, mitered gates, bollards, and footbridge align cleanly with no z-fighting or floating parts",
+        "Continuous synchronized animation of lock gates, chamber water level, and barge transit clearly visible across timestamps",
+        "Warm golden-hour directional sunlight balanced with soft sky fill, readable silhouettes, and functional HUD toggle"
+      ]
+    },
+    {
+      "id": "demo_bl_l2_01_brass_tripod_theodolite",
+      "track": "blender",
+      "tier": "L2",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_multipart",
+      "category": "complex_multipart",
+      "title_zh": "黄铜测绘经纬仪与木质三脚架",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "prompt": "Create a procedural Blender Cycles hero product render of a vintage brass surveying theodolite mounted on a three-legged oak-and-brass surveyor's tripod resting firmly on a neutral matte studio floor at z=0. Model splayed tapered wooden tripod legs with pointed brass shoes and locking clamps, a tribrach leveling base with three knurled foot screws, a circular engraved azimuth degree plate, twin A-frame standards supporting a graduated vertical altitude arc, a cylindrical brass telescope barrel with objective lens glass and focusing knob, and a small glass spirit-level vial. Light with soft studio key and rim illumination and clean Cycles OIDN denoising so brushed brass, wood grain, and engraved scales read crisply from every angle.",
+      "checklist": [
+        "All three tripod feet rest flush on z=0 and every leveling screw, clamp, and telescope trunnion connects cleanly",
+        "Distinct PBR contrast between brushed brass, oiled oak wood, matte black knurling, and clear glass optics",
+        "Consistent multi-view silhouette (front, rear, side, top) with clean denoised Cycles shading and uncropped framing"
+      ]
+    },
+    {
+      "id": "demo_bl_l3_01_autumn_teahouse_veranda",
+      "track": "blender",
+      "tier": "L3",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "spatial_scene",
+      "title_zh": "秋日木构茶室廊台光影场景",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "prompt": "Create a procedural Blender Cycles architectural scene of a traditional cedar-timber teahouse veranda overlooking a raked pale-gravel courtyard garden in late autumn afternoon light. Model raised timber veranda floorboards supported on stone foundation blocks, lattice shoji sliding screens softly glowing from interior amber light, a low dark-lacquer tea table holding a textured cast-iron teapot and two glazed stoneware tea cups, curved flat stepping stones leading across parallel gravel ripples, a carved stone garden lantern, and an autumn maple branch framing one corner with layered crimson-amber leaves. Use warm raking low-angle sunlight contrasting with cool shaded cedar eaves, clean OIDN denoising, and an intentional uncropped hero camera.",
+      "checklist": [
+        "Stone plinths, veranda posts, lacquer tea table, teapot, cups, and stepping stones are cleanly grounded with zero floating gaps",
+        "Warm golden raking sunlight and soft warm interior shoji glow balance clearly against cool shaded wood recesses",
+        "High material differentiation (cedar wood, matte stone, glossy lacquer, glazed stoneware, translucent paper) and clean Cycles denoising"
+      ]
+    }
+  ]
+}

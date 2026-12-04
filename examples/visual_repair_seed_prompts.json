@@ -1,0 +1,726 @@
+{
+  "v": 1,
+  "name": "visual-repair-seed-v1",
+  "suite": "visual-repair-seed-v1",
+  "purpose": "Zero-leak L2-L4 Three.js & Blender training seed prompts targeting common 3D agent visual weak axes (Cycles denoising/AgX/dusk mood/glass refraction/chrome HDRI, readable cutaways, animated hero props, uncropped framing).",
+  "do_not_mix_with_eval": "Verified 0 overlap with benchmark forbidden_keys.json",
+  "mode": "multi_turn_visual_refinement",
+  "total_cases": 32,
+  "counts": {
+    "threejs": 16,
+    "blender": 16
+  },
+  "tier_specs": {
+    "L1": {
+      "max_turns": 12,
+      "timeout_s": 420,
+      "name_zh": "L1 基础几何与材质",
+      "name_en": "L1_basic_geometry"
+    },
+    "L2": {
+      "max_turns": 18,
+      "timeout_s": 600,
+      "name_zh": "L2 复杂多部件机械与材质",
+      "name_en": "L2_complex_assembly"
+    },
+    "L3": {
+      "max_turns": 24,
+      "timeout_s": 900,
+      "name_zh": "L3 多物体空间关系与场景光影",
+      "name_en": "L3_spatial_scene"
+    },
+    "L4": {
+      "max_turns": 32,
+      "timeout_s": 1200,
+      "name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "name_en": "L4_cinematic_hero"
+    }
+  },
+  "cases": [
+    {
+      "id": "vr_bl_l2_01_chrome_lever_espresso",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "chrome_reads_plastic",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create a procedural Blender Cycles scene of a polished chrome Italian lever espresso machine resting on a dark walnut espresso bar. Include a cylindrical chrome boiler, curved pull lever with black Bakelite handle, pressure gauge with crisp readable dial markings, group head, portafilter with double spout pouring into two ceramic demitasse cups on a slotted stainless drip tray. Light with a warm morning side window key light and subtle cool studio environment reflection so the chrome clearly reflects its surroundings with crisp highlights and clean denoised Cycles output, framing the entire machine with comfortable margin.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 01 chrome lever espresso",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: chrome_reads_plastic, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l2_02_glass_distillation_rig",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "opaque_emissive_flasks",
+        "weak_glass_refraction",
+        "heavy_cycles_noise"
+      ],
+      "prompt": "Create a procedural Blender Cycles scene of a botanical glass essential-oil distillation apparatus on a slate laboratory table. Include a brass spirit burner beneath a round-bottom boiling flask filled with translucent emerald herbal liquid, a glass swan-neck condenser coil cooled by a water jacket, and a clear receiving beaker collecting golden droplets, all held by black iron ring stands and clamps. Use real refractive glass shaders (IOR 1.45-1.52, low roughness, transparent liquid with caustics/volume tint), Cycles denoising with sufficient samples, and balanced rim lighting so every glass vessel reads clearly translucent rather than opaque.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 02 glass distillation rig",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: opaque_emissive_flasks, weak_glass_refraction, heavy_cycles_noise",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l2_03_antique_marine_sextant",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "illegible_dial_and_needle",
+        "noisy_underexposed_render"
+      ],
+      "prompt": "Create a procedural Blender Cycles hero product render of an antique brass maritime sextant resting on an open velvet-lined mahogany instrument case on a wooden chart table. Model the triangular A-frame brass arc with engraved degree ticks and legible vernier scale, pivoted index arm with thumb clamp, horizon mirror, colored glass shade filters, and a brass sighting telescope. Use warm directional desk-lamp key light plus soft sky fill, AgX color management, and OIDN denoising so both the brushed brass patina and fine arc scale markings are sharp and legible.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 03 antique marine sextant",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: illegible_dial_and_needle, noisy_underexposed_render",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l2_04_porcelain_kintsugi_tea_caddy",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "weak_material_contrast",
+        "underexposed_lighting"
+      ],
+      "prompt": "Create a procedural Blender Cycles close-up still life of a celadon glazed porcelain tea caddy repaired with raised metallic gold kintsugi veins, paired with a carved bamboo scoop and two small dark stoneware tea cups on a charred cedar tray. Contrast the glossy ceramic clearcoat, specular 24k gold seam lines, matte rough stoneware, and fine wood grain using a soft side window light and subtle warm bounce fill with zero fireflies or render noise.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 04 porcelain kintsugi tea caddy",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_material_contrast, underexposed_lighting",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l2_05_vacuum_tube_amp_dusk",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "weak_glass_refraction",
+        "weak_warm_cool_contrast"
+      ],
+      "prompt": "Create a procedural Blender Cycles render of a hi-fi stereo vacuum-tube amplifier on a brushed aluminum chassis with walnut side cheeks. Model four transparent glass KT88 power tubes and two smaller preamp tubes showing internal dark-gray anode plates and glowing orange-amber filaments, two black potted output transformers, knurled aluminum volume and selector knobs with indicator ticks, and a recessed VU meter. Set in a dim blue-slate evening studio so the warm amber tube glow contrasts cleanly against cool metallic reflections.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 05 vacuum tube amp dusk",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_glass_refraction, weak_warm_cool_contrast",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l2_06_swiss_caliper_micrometer_set",
+      "track": "blender",
+      "tier": "L2",
+      "weak_axis": [
+        "chrome_reads_plastic",
+        "illegible_dial_and_needle"
+      ],
+      "prompt": "Create a procedural Blender Cycles studio render of a satin-chrome outside micrometer and vernier caliper arranged neatly on a dark granite surface plate beside three steel gauge blocks. Include knurled thimble sleeves, clearly engraved measurement graduations on the barrel and beam, chamfered jaws, and locking screws. Use softbox overhead strip lights and dark studio cards to create crisp brushed-metal specular bands with clean noise-free Cycles shading.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l2 06 swiss caliper micrometer set",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: chrome_reads_plastic, illegible_dial_and_needle",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_01_candlelit_conservatory_dusk",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "daylight_bright_dusk",
+        "weak_glass_refraction",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create a procedural Blender Cycles architectural exterior-interior dusk scene of a small Victorian wrought-iron glass conservatory set in a misty blue-hour garden. Through clear refractive glass panes, reveal terracotta pots, broad-leafed ferns, a stone potting bench, and warm glowing brass hanging lanterns casting amber light onto the wet flagstone path outside. Ensure genuine deep blue-hour twilight sky contrast (not daylight-bright), crisp glass specular reflection without blocking interior visibility, denoised Cycles lighting, and an uncropped hero framing showing the full finial roof and grounded stone base.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 01 candlelit conservatory dusk",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: daylight_bright_dusk, weak_glass_refraction, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_02_stained_glass_chapel_alcove",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "misaligned_floating_glass",
+        "weak_weathering_and_glass_glow"
+      ],
+      "prompt": "Create a procedural Blender Cycles scene of a Romanesque carved limestone chapel alcove featuring three flush-mounted arched stained-glass lancet windows set deeply into stone tracery with lead cames (zero floating glass fragments). Place a carved oak lectern and two wrought-iron floor candelabras on a worn stone tile floor. Cast rich colored transmitted sunlight beams (cobalt, ruby, amber) through the stained glass across the stone floor while keeping stone details clearly readable and denoised.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 02 stained glass chapel alcove",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: misaligned_floating_glass, weak_weathering_and_glass_glow",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_03_copper_watchmaker_bench",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "heavy_cycles_noise",
+        "underdetailed_optics"
+      ],
+      "prompt": "Create a procedural Blender Cycles scene of a watchmaker's wooden workbench illuminated by an articulated green-enamel banker's lamp. Arrange a brass jeweler's loupe with glass lens, an open pocket watch showing layered brass gears and ruby jewels, precision screwdrivers in a rotating wooden stand, tweezers, and small glass bell jars protecting delicate parts. Balance the warm focused task pool of the desk lamp with cool twilight room fill and clean Cycles denoising.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 03 copper watchmaker bench",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: heavy_cycles_noise, underdetailed_optics",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_04_mossy_stone_garden_basin",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "smooth_low_detail_bark",
+        "underexposed_lighting",
+        "blobby_moss"
+      ],
+      "prompt": "Create a procedural Blender Cycles diorama of a carved granite Japanese tsukubai stone water basin fed by a bamboo kakehi spout pouring a clear arc of water into a ripple-textured pool, surrounded by wet river pebbles, mossy rocks with fine micro-tuft detail, a wooden ladle resting across the rim, and a gnarled maple sapling with layered foliage. Use dappled golden morning sunbeams with readable shadow detail, realistic wet specular roughness variation, and zero noise.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 04 mossy stone garden basin",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: smooth_low_detail_bark, underexposed_lighting, blobby_moss",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_05_brass_barometer_ship_cabin",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "illegible_dial_and_needle",
+        "washed_out_lighting"
+      ],
+      "prompt": "Create a procedural Blender Cycles scene of a wooden sailing ship's captain desk beneath a round brass porthole looking onto a deep twilight ocean. Include a wall-mounted brass aneroid barometer with clearly readable dial markings and blued-steel needle, an unrolled parchment nautical chart weighted by brass dividers, a glowing gimbaled oil lamp, and a glass inkwell with quill. Deliver rich dark-teak wood contrast, warm oil-lamp pools against cool porthole moonlight, and crisp denoised detail.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 05 brass barometer ship cabin",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: illegible_dial_and_needle, washed_out_lighting",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l3_06_ceramic_kiln_pottery_shelf",
+      "track": "blender",
+      "tier": "L3",
+      "weak_axis": [
+        "weak_material_contrast",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create a procedural Blender Cycles interior corner of an artisan ceramics studio showing sturdy timber drying shelves lined with varied stoneware vases, bowls, and pitchers in raw clay, matte speckled glaze, and glossy cobalt glaze, alongside a kick-wheel with a freshly thrown wet clay vessel and wooden shaping ribs. Frame the entire workbench and shelves cleanly with warm sunlit window shafts, subtle floating clay dust ambiance, and distinct matte-vs-glossy PBR roughness contrast.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l3 06 ceramic kiln pottery shelf",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_material_contrast, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l4_01_bluehour_lighthouse_cottage",
+      "track": "blender",
+      "tier": "L4",
+      "weak_axis": [
+        "daylight_bright_dusk",
+        "bead_smoke",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create a procedural Blender Cycles L4 exterior scene of a whitewashed coastal stone lighthouse keeper's cottage attached to a striped stone tower perched on dark basalt cliffs at dramatic blue-hour twilight. Model sculpted multi-layered roof slate, recessed glowing amber cottage windows, a revolving warm Fresnel lantern beam in the glass tower gallery, a stone stairway descending to a moored wooden skiff, and wispy volumetric chimney smoke (not spherical beads). Maintain deep cobalt twilight sky contrast, strong warm-vs-cool lighting drama, clean OIDN denoising, and uncropped framing showing cliff, cottage, and lantern top.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l4 01 bluehour lighthouse cottage",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: daylight_bright_dusk, bead_smoke, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l4_02_rainy_alley_izakaya_dusk",
+      "track": "blender",
+      "tier": "L4",
+      "weak_axis": [
+        "underexposed_lighting",
+        "heavy_cycles_noise",
+        "weak_warm_cool_contrast"
+      ],
+      "prompt": "Create a procedural Blender Cycles L4 street-corner scene of a traditional wooden Japanese izakaya storefront in a rain-slicked cobblestone alley at twilight. Model dark cedar timber joinery, glowing paper chochin lanterns with subtle kanji bands, warm sliding shoji doors revealing interior counter silhouettes, a tiled eaves overhang dripping onto wet reflective stones, stacked wooden sake crates, and cool cyan rain-mist sky fill. Ensure rich wet-stone specular reflections, high warm-amber vs cool-blue contrast, clean denoised Cycles lighting, and full readable storefront framing.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l4 02 rainy alley izakaya dusk",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_lighting, heavy_cycles_noise, weak_warm_cool_contrast",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l4_03_alchemical_glasshouse_moonlight",
+      "track": "blender",
+      "tier": "L4",
+      "weak_axis": [
+        "opaque_emissive_flasks",
+        "weak_cool_moonlight_fill",
+        "heavy_cycles_noise"
+      ],
+      "prompt": "Create a procedural Blender Cycles L4 interior scene of an old stone observatory study at midnight. Place an arched gothic window admitting cool silver-blue moonlight across an oak desk holding translucent glass alembics with softly glowing amber and turquoise tinctures (real glass refraction, not opaque spheres), a brass armillary sphere, stacked leather tomes, and a flickering tallow candle casting warm rim light. Keep shadows legible, glass crystal clear, and Cycles rendering noise-free.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l4 03 alchemical glasshouse moonlight",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: opaque_emissive_flasks, weak_cool_moonlight_fill, heavy_cycles_noise",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_bl_l4_04_sunlit_marble_courtyard_fountain",
+      "track": "blender",
+      "tier": "L4",
+      "weak_axis": [
+        "washed_out_lighting",
+        "weak_glass_refraction",
+        "roof_occludes_top_view"
+      ],
+      "prompt": "Create a procedural Blender Cycles L4 architectural courtyard featuring an octagonal tiered travertine marble fountain with clear flowing water sheets and rippled turquoise basin at the center of an open Mediterranean colonnade. Add terracotta amphorae, clipped cypress trees in stone planters, and patterned travertine paving tiles. Light with crisp late-afternoon golden raking sunlight and cool sky-filled arcades (no washed-out ambient), keeping the courtyard open overhead for unobstructed top views and sharp water-stone contrast.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr bl l4 04 sunlit marble courtyard fountain",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (blender)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: washed_out_lighting, weak_glass_refraction, roof_occludes_top_view",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_01_cutaway_music_box_cylinder",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "cutaway_gear_train_illegible",
+        "chrome_reads_plastic"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a luxury Swiss mechanical music box inside an open rosewood case with a crystal-clear glass inner lid. Show a rotating pinned brass cylinder plucking a finely toothed steel comb, driven by a visible side brass spring-barrel and meshing spur-gear train with a spinning brass governor fly-fan. Include HDRI/PMREM environment lighting so brass and steel gleam realistically, crisp unobstructed close-up readability of the meshing gears, smooth OrbitControls, and a compact HUD to Play/Pause and adjust Tempo.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 01 cutaway music box cylinder",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: cutaway_gear_train_illegible, chrome_reads_plastic",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_02_brass_planetary_orrery_clock",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "illegible_dial_and_needle",
+        "blown_cap_highlight"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a tabletop brass mechanical solar-system orrery mounted on a circular stepped walnut and brass plinth with an engraved zodiac ring (using high-res CanvasTexture so markings are sharp). Model a glowing golden Sun orb on a central column, geared brass arms carrying Mercury, Venus, Earth with orbiting Moon, Mars, and ringed Saturn, plus visible meshing brass drive gears under the top plate. Balance warm sun point light with soft environment lighting (no blown highlights) and provide HUD controls for Orbit Speed and Pause.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 02 brass planetary orrery clock",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: illegible_dial_and_needle, blown_cap_highlight",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_03_crystal_sand_hourglass_gimbal",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "weak_glass_translucency",
+        "octagonal_not_circular_plinth"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of an ornate brass-framed crystal hourglass suspended in a rotating circular gimbal ring atop a smooth circular stepped marble base (high segment count, never visibly polygonal). Use MeshPhysicalMaterial with clear transmission and specular reflections for the blown glass bulbs, animated falling amber sand stream with rising bottom cone and depleting top cone, and a HUD button to Flip Hourglass 180 degrees with smooth animation.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 03 crystal sand hourglass gimbal",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_glass_translucency, octagonal_not_circular_plinth",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_04_vintage_telegraph_key_sounder",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "underexposed_scene",
+        "weak_material_contrast"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a 19th-century brass Morse telegraph key and dual-coil electromagnetic sounder wired together on a varnished mahogany baseplate. Include copper-wound coils, pivoted brass rocker arm with spring tension screws, Bakelite finger knob, brass binding posts, and a tiny warm indicator bulb that flashes in sync with the animated tapping lever. Use crisp studio PMREM lighting with clear brass/copper/wood separation and a HUD button to Send SOS Pulse.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 04 vintage telegraph key sounder",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_scene, weak_material_contrast",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_05_prism_spectroscope_bench",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "weak_glass_translucency",
+        "blown_cap_highlight"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of an optical laboratory tabletop prism spectroscope on a matte black anodized optical breadboard. Model a brass collimator tube emitting a crisp white light beam into a centered clear equilateral glass prism mounted on a circular graduated brass stage, splitting into a vivid translucent rainbow spectrum entering an articulated brass viewing telescope. Provide a HUD slider to rotate the prism stage and shift the dispersed spectrum angle cleanly.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 05 prism spectroscope bench",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_glass_translucency, blown_cap_highlight",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l2_06_turbine_cutaway_test_stand",
+      "track": "threejs",
+      "tier": "L2",
+      "weak_axis": [
+        "cutaway_gear_train_illegible",
+        "chrome_reads_plastic"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a 120-degree cutaway turbofan jet engine mounted on a heavy yellow-and-steel test cradle. Clearly expose the spinning front titanium fan blades, multi-stage axial compressor disks, glowing amber annular combustion chamber, and counter-rotating rear turbine stages inside a cleanly sectioned brushed-metal nacelle. Ensure bright readable interior illumination inside the cutaway cavity, realistic metallic PMREM reflections, and HUD controls for Throttle RPM and Cutaway Toggle.",
+      "tier_name_zh": "L2 复杂多部件机械与材质",
+      "tier_name_en": "L2_complex_assembly",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l2 06 turbine cutaway test stand",
+      "recommended_max_turns": 18,
+      "recommended_timeout_s": 600,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: cutaway_gear_train_illegible, chrome_reads_plastic",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_01_harbor_swing_bridge_tugboat",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "boat_not_visible",
+        "wake_not_visible",
+        "underexposed_buildings"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D harbor scene featuring a riveted steel lattice swing bridge pivoting open 90 degrees on a central stone pier while a clearly visible red-and-white tugboat with glowing navigation lights and an animated white V-shaped foam wake steams smoothly through the opened channel past timber wharves and brick warehouse facades with warm lit windows. Keep twilight lighting well-exposed so both the brick warehouses and the passing tugboat + wake are unmistakable across hero and orbit frames, with HUD controls to Cycle Bridge/Boat Sequence.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 01 harbor swing bridge tugboat",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: boat_not_visible, wake_not_visible, underexposed_buildings",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_02_art_deco_cinema_rain_corner",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "underexposed_scene",
+        "weak_neon_contrast",
+        "foreground_bistro_set_cropped"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D architectural corner scene of a 1930s Art Deco cinema entrance on a rain-slicked twilight street. Model the stepped cream-terracotta facade, curved glowing neon marquee with animated chasing chase-bulbs, glass ticket booth, brass poster frames, red velvet stanchions, a vintage parked coupe, and animated rain streaks reflecting warm amber and turquoise neon onto the wet sidewalk. Frame the entire marquee, street corner, and car cleanly without cropping, and include a HUD Rain/Neon Mode toggle.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 02 art deco cinema rain corner",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_scene, weak_neon_contrast, foreground_bistro_set_cropped",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_03_glass_terrarium_waterfall_dome",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "weak_glass_translucency",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a faceted brass-and-glass geodesic botanical terrarium dome resting on a circular carved oak pedestal. Inside the transparent glass enclosure, build layered mossy terraces, a miniature cascading waterfall pouring animated water particles into a clear turquoise pool, delicate ferns, blooming orchids, and tiny drifting firefly light motes. Ensure the glass shell stays clean and transparent (never obscuring the interior), with a HUD switch for Golden Hour vs Firefly Dusk lighting.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 03 glass terrarium waterfall dome",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_glass_translucency, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_04_clockmaker_shopfront_diorama",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "foreground_bistro_set_cropped",
+        "illegible_dial_and_needle"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D European cobblestone street diorama of a half-timbered clockmaker's shopfront with a curved bay window clearly displaying hanging pendulum clocks and a large ornate wall clock with animated swinging pendulum and moving hands, plus an outdoor wrought-iron lamp post and wooden bench cleanly framed in full view. Use warm interior window glow contrasting against golden-hour street sunlight, readable clock dials via CanvasTexture, and a HUD Day/Evening toggle.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 04 clockmaker shopfront diorama",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: foreground_bistro_set_cropped, illegible_dial_and_needle",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_05_mountain_funicular_cable_station",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "underexposed_scene",
+        "boat_not_visible"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D alpine diorama showing a steep rocky mountain slope with a stone-and-timber upper station, steel trestle bridge, twin tensioned steel rails, and two clearly visible crimson-and-cream counterbalanced funicular railway cars passing each other smoothly at the mid-slope passing loop with warm glowing cabin windows and rotating bullwheel sheaves inside the open station bay. Provide well-balanced alpine sunset lighting and HUD controls for Speed and Camera Preset.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 05 mountain funicular cable station",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_scene, boat_not_visible",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l3_06_observatory_dome_telescope_night",
+      "track": "threejs",
+      "tier": "L3",
+      "weak_axis": [
+        "underexposed_scene",
+        "weak_warm_cool_contrast"
+      ],
+      "prompt": "Create an interactive Three.js r180 3D scene of a hilltop white copper-domed astronomical observatory under a starry twilight sky. Animate the curved dome rotating smoothly while its dual shutter doors slide open and a detailed brass-and-white refracting telescope tilts upward toward the stars, framed by warm amber path lanterns, pine silhouettes, and a well-lit stone terrace so the dome architecture never collapses into blackness. Include HUD controls for Dome Rotation and Shutter Open/Close.",
+      "tier_name_zh": "L3 多物体空间关系与场景光影",
+      "tier_name_en": "L3_spatial_scene",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l3 06 observatory dome telescope night",
+      "recommended_max_turns": 24,
+      "recommended_timeout_s": 900,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_scene, weak_warm_cool_contrast",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l4_01_cutaway_cathedral_carillon_tower",
+      "track": "threejs",
+      "tier": "L4",
+      "weak_axis": [
+        "cutaway_gear_train_illegible",
+        "belfry_bell_not_readable",
+        "weak_warm_cool_contrast"
+      ],
+      "prompt": "Create an interactive Three.js r180 L4 cutaway scene of a Gothic stone carillon clock tower at twilight. Open one clean architectural cutaway side exposing three clearly separated, well-lit internal floors: bottom stone chamber with a swinging gilded pendulum, middle timber clockworks room with six clearly visible meshing brass gears and rotating escapement wheel, and top open belfry arch with three readable bronze swinging bells + an exterior luminous clock face with moving gilded hands. Light the interior warmly against cool twilight stone exterior so every gear and bell is crystal clear, with HUD controls for Time Speed and Cutaway Light.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l4 01 cutaway cathedral carillon tower",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: cutaway_gear_train_illegible, belfry_bell_not_readable, weak_warm_cool_contrast",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l4_02_neon_tram_viaduct_rain_plaza",
+      "track": "threejs",
+      "tier": "L4",
+      "weak_axis": [
+        "underexposed_scene",
+        "weak_neon_contrast",
+        "viaduct_supports_obscured"
+      ],
+      "prompt": "Create an interactive Three.js r180 L4 cyberpunk rain-night transit plaza featuring an elevated concrete-and-steel viaduct supported by clearly lit architectural Y-pillars above a wet reflective stone street. Animate a sleek angular glowing tram gliding smoothly across the viaduct past neon signage, holographic bus shelter, glowing vending kiosks, animated falling rain, and wet-pavement neon reflections. Keep overall exposure well-balanced (never pitch black) with crisp cyan/magenta/amber neon contrast and HUD controls for Tram Speed and Rain Intensity.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l4 02 neon tram viaduct rain plaza",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_scene, weak_neon_contrast, viaduct_supports_obscured",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l4_03_hydroelectric_mill_waterwheel_valley",
+      "track": "threejs",
+      "tier": "L4",
+      "weak_axis": [
+        "underexposed_buildings",
+        "weak_glass_translucency",
+        "cropped_hero_framing"
+      ],
+      "prompt": "Create an interactive Three.js r180 L4 architectural landscape diorama of a stone-and-timber riverside watermill nestled in a sunlit autumn canyon. Model an elevated timber flume pouring animated translucent water onto a large turning overshot wooden waterwheel coupled to visible interior bevel gears through a large mullioned window, stone arch footbridge, maple trees with warm orange-gold foliage canopies, drifting water spray particles, and uncropped hero composition with HUD controls for Flow Rate and Sun Angle.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l4 03 hydroelectric mill waterwheel valley",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: underexposed_buildings, weak_glass_translucency, cropped_hero_framing",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    },
+    {
+      "id": "vr_js_l4_04_orbital_solar_greenhouse_dock",
+      "track": "threejs",
+      "tier": "L4",
+      "weak_axis": [
+        "weak_glass_translucency",
+        "chrome_reads_plastic",
+        "blown_cap_highlight"
+      ],
+      "prompt": "Create an interactive Three.js r180 L4 sci-fi orbital botanical ring station hovering above a sunlit curved blue Earth limb. Model a slowly rotating central spoked habitat ring with clear transparent glass greenhouse bays visibly showing illuminated terraced greenery inside, gleaming gold-foil solar arrays, metallic docking trusses with realistic specular response (no blown white highlights), and a docked white shuttle craft with blinking strobes. Provide HUD controls for Ring Spin and Solar Angle.",
+      "tier_name_zh": "L4 高难动态与电影级 Cycles 光影",
+      "tier_name_en": "L4_cinematic_hero",
+      "category": "visual_repair_target",
+      "title_zh": "vr js l4 04 orbital solar greenhouse dock",
+      "recommended_max_turns": 32,
+      "recommended_timeout_s": 1200,
+      "checklist": [
+        "Clean grounded geometry with zero floating/clipping parts and zero runtime errors (threejs)",
+        "High-craft lighting, exposure, denoising/PBR material contrast resolving: weak_glass_translucency, chrome_reads_plastic, blown_cap_highlight",
+        "Complete uncropped hero framing with all prompt-requested foreground/interior elements clearly legible"
+      ]
+    }
+  ]
+}

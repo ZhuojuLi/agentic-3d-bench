@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "suite": "agentic-3d-bench-sample-v1",
+  "do_not_train": true,
+  "policy": "Zero-leak evaluation guard: training prompts must never collide with frozen benchmark case IDs or prompt SHA-256 hashes.",
+  "case_count": 4,
+  "unique_key_count": 8,
+  "cases": [
+    {
+      "case_idx": 1,
+      "id": "demo_js_l2_01_kinetic_pendulum_wave",
+      "track": "threejs",
+      "tier": "L2",
+      "keys": [
+        "51d58d7893da06cce1f75388830571bcf8050cf89d9401574f58982c1dbbb8c5",
+        "77b17039e56cf58b388cbcc50a8dd9a633983cc99bf4f39e7d90aef263c9c007"
+      ]
+    },
+    {
+      "case_idx": 2,
+      "id": "demo_js_l3_01_canal_lock_gate_diorama",
+      "track": "threejs",
+      "tier": "L3",
+      "keys": [
+        "a43a41b31c0cae083c7ac41a47bb74612e3b9d1e33ceb3606b0f84e0e5ab2560",
+        "b0a728b58ab066c374a0cce89ed19d9402e4a8026b6a68254fa3e73cd2b100b8"
+      ]
+    },
+    {
+      "case_idx": 3,
+      "id": "demo_bl_l2_01_brass_tripod_theodolite",
+      "track": "blender",
+      "tier": "L2",
+      "keys": [
+        "d1764f92b46c7d87736b0edb942fc57fc8c00c4317fed90831995e666fff6d00",
+        "f71b29972fb9e4ec1072ac066d978bf5357424fff4a504b9d558d2b8187b5359"
+      ]
+    },
+    {
+      "case_idx": 4,
+      "id": "demo_bl_l3_01_autumn_teahouse_veranda",
+      "track": "blender",
+      "tier": "L3",
+      "keys": [
+        "259f2cd0c2e3798a6e7c651c20a38417a42bdf2148396def5b7120f6c124ed96",
+        "ad5b1097acc062aac151cf098ffb13c00d95fcba3a07189aab0302be54e39bd3"
+      ]
+    }
+  ]
+}
