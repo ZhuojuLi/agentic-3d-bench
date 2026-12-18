@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT / "scripts"))
@@ -11,14 +11,14 @@ sys.path.insert(0, str(PROJECT / "scripts"))
 import check_sanitization as cs  # noqa: E402
 
 
-def test_repository_passes_sanitization_scan():
+def test_repository_passes_sanitization_scan() -> None:
     report = cs.scan_repository(PROJECT)
     assert report["files_scanned"] >= 15
     assert report["clean"] is True, f"Sanitization findings: {report['findings']}"
     assert report["finding_count"] == 0
 
 
-def test_sanitization_scanner_detects_synthetic_leaks(tmp_path: Path):
+def test_sanitization_scanner_detects_synthetic_leaks(tmp_path: Path) -> None:
     (tmp_path / ".env").write_text("API_KEY=secret\n", encoding="utf-8")
     synthetic_path = "/" + "mnt/corp_vol/alice/project"
     synthetic_ip = "172." + "19.8.42:9000"
@@ -38,7 +38,7 @@ def test_sanitization_scanner_detects_synthetic_leaks(tmp_path: Path):
     assert "api_key_literal" in rules
 
 
-def test_sanitization_cli_exits_zero_on_repo():
+def test_sanitization_cli_exits_zero_on_repo() -> None:
     res = subprocess.run(
         [sys.executable, str(PROJECT / "scripts" / "check_sanitization.py"), "--repo-root", str(PROJECT)],
         capture_output=True,

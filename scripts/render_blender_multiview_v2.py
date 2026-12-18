@@ -21,11 +21,12 @@ from __future__ import annotations
 
 import json
 import math
-from pathlib import Path
 import statistics
 import sys
 import time
 import traceback
+from pathlib import Path
+from typing import Any
 
 import bpy
 import mathutils
@@ -41,7 +42,7 @@ def _parse_args() -> tuple[Path, Path]:
     return Path(args[0]).resolve(), Path(args[1]).resolve()
 
 
-def _gather_geometry_stats():
+def _gather_geometry_stats() -> tuple[dict[str, Any], list[float], list[float]]:
     depsgraph = bpy.context.evaluated_depsgraph_get()
     geom_types = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
     mesh_count = 0
@@ -161,7 +162,7 @@ def _ensure_lighting_and_world(center: mathutils.Vector, radius: float) -> bool:
     return False
 
 
-def _look_at(cam_obj, center: mathutils.Vector, dist: float, az_deg: float, el_deg: float) -> None:
+def _look_at(cam_obj: Any, center: mathutils.Vector, dist: float, az_deg: float, el_deg: float) -> None:
     az = math.radians(az_deg)
     el = math.radians(el_deg)
     x = center.x + dist * math.cos(el) * math.cos(az)
@@ -203,21 +204,107 @@ def _image_pixel_metrics(arr: np.ndarray) -> tuple[float, float, bool]:
     return mean_lum, center_std, center_std >= 3.5
 
 
+def _render_hero_and_views(
+    *,
+    out_dir: Path,
+    hero_p: Path,
+    views_p: Path,
+    mins: list[float],
+    maxs: list[float],
+) -> dict[str, Any]:
+    center = mathutils.Vector([(mins[k] + maxs[k]) * 0.5 for k in range(3)])
+    ext = [maxs[k] - mins[k] for k in range(3)]
+    radius = max(0.1, 0.5 * math.sqrt(sum(e * e for e in ext)))
+    has_custom_lights = _ensure_lighting_and_world(center, radius)
+
+    scene = bpy.context.scene
+    user_cam = scene.camera if (scene.camera is not None and scene.camera.type == "CAMERA") else None
+    has_custom_camera = user_cam is not None
+
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 16
+    scene.cycles.use_denoising = False
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.resolution_percentage = 100
+
+    eval_cam_data = bpy.data.cameras.new("_EvalCam")
+    eval_cam_data.lens = 50.0
+    eval_cam_data.clip_start = max(0.005, radius * 0.005)
+    eval_cam_data.clip_end = max(1000.0, radius * 50.0)
+    eval_cam_obj = bpy.data.objects.new("_EvalCam", eval_cam_data)
+    scene.collection.objects.link(eval_cam_obj)
+    dist = max(0.4, radius * 2.9)
+
+    scene.render.resolution_x = 768
+    scene.render.resolution_y = 512
+    scene.render.filepath = str(hero_p)
+    used_custom_hero_camera = False
+    if user_cam is not None:
+        scene.camera = user_cam
+        bpy.ops.render.render(write_still=True)
+        mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(_load_rgba_array(hero_p, 768, 512))
+        if canvas_non_empty:
+            used_custom_hero_camera = True
+        else:
+            scene.camera = eval_cam_obj
+            _look_at(eval_cam_obj, center, dist, 40.0, 24.0)
+            bpy.ops.render.render(write_still=True)
+            mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(_load_rgba_array(hero_p, 768, 512))
+    else:
+        scene.camera = eval_cam_obj
+        _look_at(eval_cam_obj, center, dist, 40.0, 24.0)
+        bpy.ops.render.render(write_still=True)
+        mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(_load_rgba_array(hero_p, 768, 512))
+
+    scene.camera = eval_cam_obj
+    vw, vh = 480, 360
+    scene.render.resolution_x = vw
+    scene.render.resolution_y = vh
+    view_specs = [(40.0, 22.0), (220.0, 22.0), (90.0, 12.0), (-35.0, 52.0)]
+    tiles: list[np.ndarray] = []
+    tmp_paths: list[Path] = []
+    for vi, (az, el) in enumerate(view_specs):
+        vp = out_dir / f"_tmp_view_{vi}.png"
+        _look_at(eval_cam_obj, center, dist, az, el)
+        scene.render.filepath = str(vp)
+        bpy.ops.render.render(write_still=True)
+        tiles.append(_load_rgba_array(vp, vw, vh))
+        tmp_paths.append(vp)
+
+    grid = np.zeros((vh * 2, vw * 2, 4), dtype=np.float32)
+    grid[vh : vh * 2, 0:vw, :] = tiles[0]
+    grid[vh : vh * 2, vw : vw * 2, :] = tiles[1]
+    grid[0:vh, 0:vw, :] = tiles[2]
+    grid[0:vh, vw : vw * 2, :] = tiles[3]
+    _save_rgba_array(grid, views_p)
+    for vp in tmp_paths:
+        vp.unlink(missing_ok=True)
+
+    return {
+        "canvas_non_empty": canvas_non_empty,
+        "mean_lum": mean_lum,
+        "center_std": center_std,
+        "has_custom_lights": has_custom_lights,
+        "has_custom_camera": has_custom_camera,
+        "used_custom_hero_camera": used_custom_hero_camera,
+    }
+
+
 def main() -> None:
     t0 = time.time()
     scene_py, out_dir = _parse_args()
     out_dir.mkdir(parents=True, exist_ok=True)
     render_json_p = out_dir / "render.json"
-    hero_p = out_dir / "hero.png"
-    views_p = out_dir / "views.png"
-    glb_p = out_dir / "scene.glb"
-
+    hero_p, views_p, glb_p = out_dir / "hero.png", out_dir / "views.png", out_dir / "scene.glb"
     for p in (hero_p, views_p, glb_p):
-        if p.exists():
-            p.unlink()
+        p.unlink(missing_ok=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-
     exec_ok = False
     err_msg = ""
     try:
@@ -231,13 +318,14 @@ def main() -> None:
 
     stats, mins, maxs = _gather_geometry_stats()
     glb_bytes = 0
-    canvas_non_empty = False
-    mean_lum = 0.0
-    center_std = 0.0
-    has_custom_lights = False
-    has_custom_camera = False
-    used_custom_hero_camera = False
-
+    rinfo: dict[str, Any] = {
+        "canvas_non_empty": False,
+        "mean_lum": 0.0,
+        "center_std": 0.0,
+        "has_custom_lights": False,
+        "has_custom_camera": False,
+        "used_custom_hero_camera": False,
+    }
     if exec_ok and stats["non_empty_geom"]:
         try:
             bpy.ops.export_scene.gltf(filepath=str(glb_p), export_format="GLB")
@@ -245,96 +333,7 @@ def main() -> None:
                 glb_bytes = glb_p.stat().st_size
         except Exception as exc:
             err_msg = (err_msg + "\n" if err_msg else "") + f"GLB export warning: {exc}"
-
-        center = mathutils.Vector([(mins[k] + maxs[k]) * 0.5 for k in range(3)])
-        ext = [maxs[k] - mins[k] for k in range(3)]
-        radius = max(0.1, 0.5 * math.sqrt(sum(e * e for e in ext)))
-
-        has_custom_lights = _ensure_lighting_and_world(center, radius)
-
-        scene = bpy.context.scene
-        user_cam = scene.camera if (scene.camera is not None and scene.camera.type == "CAMERA") else None
-        has_custom_camera = user_cam is not None
-
-        scene.render.engine = "CYCLES"
-        scene.cycles.device = "CPU"
-        scene.cycles.samples = 16
-        scene.cycles.use_denoising = False
-        scene.cycles.max_bounces = 4
-        scene.cycles.diffuse_bounces = 2
-        scene.cycles.glossy_bounces = 2
-        scene.render.image_settings.file_format = "PNG"
-        scene.render.image_settings.color_mode = "RGBA"
-        scene.render.resolution_percentage = 100
-
-        eval_cam_data = bpy.data.cameras.new("_EvalCam")
-        eval_cam_data.lens = 50.0
-        eval_cam_data.clip_start = max(0.005, radius * 0.005)
-        eval_cam_data.clip_end = max(1000.0, radius * 50.0)
-        eval_cam_obj = bpy.data.objects.new("_EvalCam", eval_cam_data)
-        scene.collection.objects.link(eval_cam_obj)
-
-        dist = max(0.4, radius * 2.9)
-
-        # Render hero.png (768x512): honor user's custom camera if non-blank; else auto 3/4
-        scene.render.resolution_x = 768
-        scene.render.resolution_y = 512
-        if user_cam is not None:
-            scene.camera = user_cam
-            scene.render.filepath = str(hero_p)
-            bpy.ops.render.render(write_still=True)
-            hero_arr = _load_rgba_array(hero_p, 768, 512)
-            mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(hero_arr)
-            if canvas_non_empty:
-                used_custom_hero_camera = True
-            else:
-                scene.camera = eval_cam_obj
-                _look_at(eval_cam_obj, center, dist, 40.0, 24.0)
-                bpy.ops.render.render(write_still=True)
-                hero_arr = _load_rgba_array(hero_p, 768, 512)
-                mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(hero_arr)
-        else:
-            scene.camera = eval_cam_obj
-            _look_at(eval_cam_obj, center, dist, 40.0, 24.0)
-            scene.render.filepath = str(hero_p)
-            bpy.ops.render.render(write_still=True)
-            hero_arr = _load_rgba_array(hero_p, 768, 512)
-            mean_lum, center_std, canvas_non_empty = _image_pixel_metrics(hero_arr)
-
-        # Render 2x2 diagnostic grid views.png (960x720) with _EvalCam
-        scene.camera = eval_cam_obj
-        vw, vh = 480, 360
-        scene.render.resolution_x = vw
-        scene.render.resolution_y = vh
-        view_specs = [
-            (40.0, 22.0),   # top-left: Front-3/4
-            (220.0, 22.0),  # top-right: Back-3/4
-            (90.0, 12.0),   # bottom-left: Side
-            (-35.0, 52.0),  # bottom-right: Top-3/4
-        ]
-        tiles = []
-        tmp_paths = []
-        for vi, (az, el) in enumerate(view_specs):
-            vp = out_dir / f"_tmp_view_{vi}.png"
-            _look_at(eval_cam_obj, center, dist, az, el)
-            scene.render.filepath = str(vp)
-            bpy.ops.render.render(write_still=True)
-            tiles.append(_load_rgba_array(vp, vw, vh))
-            tmp_paths.append(vp)
-
-        # Blender pixel arrays are bottom-to-top, so row0 (top) goes into higher y slice
-        grid = np.zeros((vh * 2, vw * 2, 4), dtype=np.float32)
-        grid[vh : vh * 2, 0:vw, :] = tiles[0]
-        grid[vh : vh * 2, vw : vw * 2, :] = tiles[1]
-        grid[0:vh, 0:vw, :] = tiles[2]
-        grid[0:vh, vw : vw * 2, :] = tiles[3]
-        _save_rgba_array(grid, views_p)
-
-        for vp in tmp_paths:
-            try:
-                vp.unlink()
-            except OSError:
-                pass
+        rinfo = _render_hero_and_views(out_dir=out_dir, hero_p=hero_p, views_p=views_p, mins=mins, maxs=maxs)
 
     report = {
         "scene_py": str(scene_py),
@@ -342,13 +341,13 @@ def main() -> None:
         "runtime_clean": bool(exec_ok and not err_msg and stats["non_empty_geom"]),
         "exec_ok": exec_ok,
         "error": err_msg,
-        "canvas_non_empty": canvas_non_empty,
-        "mean_lum": round(mean_lum, 2),
-        "center_std": round(center_std, 2),
+        "canvas_non_empty": rinfo["canvas_non_empty"],
+        "mean_lum": round(float(rinfo["mean_lum"]), 2),
+        "center_std": round(float(rinfo["center_std"]), 2),
         "glb_bytes": glb_bytes,
-        "has_custom_lights": has_custom_lights,
-        "has_custom_camera": has_custom_camera,
-        "used_custom_hero_camera": used_custom_hero_camera,
+        "has_custom_lights": rinfo["has_custom_lights"],
+        "has_custom_camera": rinfo["has_custom_camera"],
+        "used_custom_hero_camera": rinfo["used_custom_hero_camera"],
         "elapsed_s": round(time.time() - t0, 2),
         **stats,
     }

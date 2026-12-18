@@ -1,0 +1,38 @@
+# Illustrative configuration defaults for agentic-3d-bench.
+# Copy and customize via `--config my_config.yaml` or `BENCH_3D_CONFIG=my_config.yaml`.
+# Secrets (API keys, private endpoints) belong in `.env` or shell env vars, never in YAML.
+
+judge:
+  default_provider: "default"
+  max_tokens: 16384
+  pairwise_max_tokens: 16384
+  temperature: 0.1
+  active_max_steps: 5
+  pairwise_votes: 3
+  diagnose_root_cause: true
+  providers:
+    default: "gpt-4o"
+    openai: "gpt-4o"
+    kimi: "kimi-vlm"
+    deepseek: "deepseek-vlm"
+
+sandbox:
+  image: "bench-3d-sandbox:local"
+  memory: "16g"
+  pids_limit: 512
+  shm_size: "1g"
+  blender_bin: "blender"
+
+scoring:
+  non_empty_center_std_min: 3.5
+  bvh_max_polys: 30000
+  bvh_max_sample_verts: 360
+  bvh_contact_eps_floor_m: 0.012
+
+flywheel_gates:
+  min_delta_aesthetic: 1.0
+  min_delta_overall: 0.8
+  min_v1_aesthetic: 7.0
+  min_v1_overall: 7.5
+  max_repair_issues: 4
+  max_distilled_images: 3

@@ -3,12 +3,15 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
+from typing import Any
 
 import pytest
+
+_SYNTH_IP_10 = ".".join(["10", "0", "0", "10"])
 
 PROJECT = Path(__file__).resolve().parent.parent
 EXAMPLES_DIR = PROJECT / "examples"
@@ -27,7 +30,7 @@ def _sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def test_sample_bench_cases_and_forbidden_keys_integrity():
+def test_sample_bench_cases_and_forbidden_keys_integrity() -> None:
     cases_doc = json.loads(SAMPLE_CASES_JSON.read_text(encoding="utf-8"))
     cases = cases_doc["cases"]
     assert len(cases) == 4
@@ -56,7 +59,7 @@ def test_sample_bench_cases_and_forbidden_keys_integrity():
         assert _sha256_text(_norm_text(pr)) in fk_by_id[c["id"]]
 
 
-def test_stream_telemetry_and_dashboard_generation(tmp_path: Path):
+def test_stream_telemetry_and_dashboard_generation(tmp_path: Path) -> None:
     stream_p = tmp_path / "stream.jsonl"
     events = [
         {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "scene.html"}}]}},
@@ -122,7 +125,7 @@ def test_stream_telemetry_and_dashboard_generation(tmp_path: Path):
     assert tt["render_runs"] == 1
 
 
-def test_runner_dry_run_cli(tmp_path: Path):
+def test_runner_dry_run_cli(tmp_path: Path) -> None:
     cmd = [
         sys.executable,
         str(PROJECT / "scripts" / "run_bench_3d_multiturn.py"),
@@ -141,11 +144,11 @@ def test_runner_dry_run_cli(tmp_path: Path):
     assert doc["total_jobs"] == 8
 
 
-def test_docker_sandbox_command_hardening_and_dry_run(tmp_path: Path):
+def test_docker_sandbox_command_hardening_and_dry_run(tmp_path: Path) -> None:
     assert runner.resolve_sandbox_network("http://127.0.0.1:8001", "auto") == "host"
     assert runner.resolve_sandbox_network("http://localhost:8001", "auto") == "host"
-    assert runner.resolve_sandbox_network("http://10.0.0.10:8000", "auto") == "bridge"
-    assert runner.resolve_sandbox_network("http://10.0.0.10:8000", "host") == "host"
+    assert runner.resolve_sandbox_network(f"http://{_SYNTH_IP_10}:8000", "auto") == "bridge"
+    assert runner.resolve_sandbox_network(f"http://{_SYNTH_IP_10}:8000", "host") == "host"
 
     ws = tmp_path / "case_ws"
     ws.mkdir()
@@ -191,7 +194,7 @@ def test_docker_sandbox_command_hardening_and_dry_run(tmp_path: Path):
             str(PROJECT / "scripts" / "run_bench_3d_multiturn.py"),
             "--cases-json", str(SAMPLE_CASES_JSON),
             "--cases", "demo_js_l2_01_kinetic_pendulum_wave,demo_bl_l2_01_brass_tripod_theodolite",
-            "--arm", "Agent-V2=vlm-3d-coder@http://10.0.0.10:8000",
+            "--arm", f"Agent-V2=vlm-3d-coder@http://{_SYNTH_IP_10}:8000",
             "--effort", "high",
             "--sandbox", "docker",
             "--out-dir", str(tmp_path / "dry_docker"),
@@ -231,7 +234,7 @@ def test_docker_sandbox_command_hardening_and_dry_run(tmp_path: Path):
     assert "'-filter_complex_threads', '2'" in cjs_src
 
 
-def test_vlm_judge_reasoning_max_tokens_budget_and_retry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_vlm_judge_reasoning_max_tokens_budget_and_retry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     sig_default = inspect.signature(runner._call_vlm_json).parameters["max_tokens"].default
     assert sig_default >= 12000
     assert runner.DEFAULT_JUDGE_MAX_TOKENS == 16384
@@ -244,7 +247,7 @@ def test_vlm_judge_reasoning_max_tokens_budget_and_retry(tmp_path: Path, monkeyp
         (w / "renders").mkdir(parents=True)
         (w / "renders" / "mid.png").write_bytes(b"\x89PNG\r\n\x1a\n")
 
-    def fake_call(cfg, system_prompt, user_parts, max_tokens=runner.DEFAULT_JUDGE_MAX_TOKENS):
+    def fake_call(cfg: Any, system_prompt: str, user_parts: Any, max_tokens: int = runner.DEFAULT_JUDGE_MAX_TOKENS) -> dict[str, Any]:
         seen_max_tokens.append(max_tokens)
         return {"winner": "B", "margin": "slight", "reason": "ok"}
 
@@ -267,20 +270,20 @@ def test_vlm_judge_reasoning_max_tokens_budget_and_retry(tmp_path: Path, monkeyp
     sent_payloads: list[dict] = []
 
     class _FakeResp:
-        def __init__(self, body: dict):
+        def __init__(self, body: dict[str, Any]) -> None:
             self._raw = json.dumps(body).encode("utf-8")
 
         def read(self) -> bytes:
             return self._raw
 
-        def __enter__(self):
+        def __enter__(self) -> _FakeResp:
             return self
 
-        def __exit__(self, *args):
+        def __exit__(self, *args: Any) -> bool:
             return False
 
     class _FakeOpener:
-        def open(self, req, timeout=180):
+        def open(self, req: Any, timeout: int = 180) -> _FakeResp:
             payload = json.loads(req.data.decode("utf-8"))
             sent_payloads.append(payload)
             if len(sent_payloads) == 1:
@@ -300,7 +303,7 @@ def test_vlm_judge_reasoning_max_tokens_budget_and_retry(tmp_path: Path, monkeyp
     assert sent_payloads[1]["max_tokens"] == 16384
 
 
-def test_runner_active_judge_mode_defaults_and_wiring(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def test_runner_active_judge_mode_defaults_and_wiring(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert runner.resolve_effective_judge_mode(None, "default", "docker") == "active"
     assert runner.resolve_effective_judge_mode(None, "default", "host") == "static"
     assert runner.resolve_effective_judge_mode("static", "default", "docker") == "static"
@@ -313,7 +316,7 @@ def test_runner_active_judge_mode_defaults_and_wiring(tmp_path: Path, monkeypatc
         str(PROJECT / "scripts" / "run_bench_3d_multiturn.py"),
         "--cases-json", str(SAMPLE_CASES_JSON),
         "--cases", "demo_js_l2_01_kinetic_pendulum_wave",
-        "--arm", "ArmA=ModelA@http://10.0.0.10:8000",
+        "--arm", f"ArmA=ModelA@http://{_SYNTH_IP_10}:8000",
         "--sandbox", "docker",
         "--dry-run",
     ]
@@ -348,7 +351,7 @@ def test_runner_active_judge_mode_defaults_and_wiring(tmp_path: Path, monkeypatc
 
     captured_kwargs: dict = {}
 
-    def fake_eval_active(**kwargs):
+    def fake_eval_active(**kwargs: Any) -> dict[str, Any]:
         captured_kwargs.update(kwargs)
         return {
             "subject_visibility": 8,

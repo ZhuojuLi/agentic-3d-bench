@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT / "scripts" / "flywheel"))
@@ -11,7 +11,7 @@ sys.path.insert(0, str(PROJECT / "scripts" / "flywheel"))
 import build_visual_repair_flywheel as fw  # noqa: E402
 
 
-def test_seed_prompts_zero_leak():
+def test_seed_prompts_zero_leak() -> None:
     seed_path = PROJECT / "examples" / "visual_repair_seed_prompts.json"
     cases = json.loads(seed_path.read_text(encoding="utf-8"))["cases"]
     assert len(cases) == 32
@@ -24,7 +24,7 @@ def test_seed_prompts_zero_leak():
     assert fw.check_prompts_zero_leak(cases, fidx) == []
 
 
-def test_leak_detector_blocks_frozen_bench_case_and_prompt_hash():
+def test_leak_detector_blocks_frozen_bench_case_and_prompt_hash() -> None:
     sample_cases = json.loads((PROJECT / "examples" / "sample_bench_cases.json").read_text(encoding="utf-8"))["cases"]
     fidx = fw.load_forbidden_index()
 
@@ -44,7 +44,7 @@ def test_leak_detector_blocks_frozen_bench_case_and_prompt_hash():
     assert cols_pr and cols_pr[0]["reason"] == "prompt_hash_in_forbidden_bench"
 
 
-def test_repair_brief_and_context_distillation_and_dpo(tmp_path: Path):
+def test_repair_brief_and_context_distillation_and_dpo(tmp_path: Path) -> None:
     v0 = tmp_path / "v0"
     v1 = tmp_path / "v1"
     (v0 / "judge_shots").mkdir(parents=True)

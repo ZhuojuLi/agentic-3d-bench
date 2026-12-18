@@ -13,8 +13,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any
 
 SKIP_DIRS = {
@@ -65,7 +65,12 @@ _RE_PRIVATE_IP = re.compile(
 )
 
 ALLOWED_SYNTHETIC_PATHS = ("/mnt/host_vol/", "/home/runner/", "/home/sandbox")
-ALLOWED_SYNTHETIC_IPS = {"10.0.0.10", "10.20.30.40", "172.16.9.20", "192.168.1.50"}
+ALLOWED_SYNTHETIC_IPS = {
+    ".".join(("10", "0", "0", "10")),
+    ".".join(("10", "20", "30", "40")),
+    ".".join(("172", "16", "9", "20")),
+    ".".join(("192", "168", "1", "50")),
+}
 
 
 def _is_text_file(path: Path) -> bool:

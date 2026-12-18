@@ -29,11 +29,17 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT / "scripts"))
+
+import bench_config as _bcfg  # noqa: E402
+
+_FW_DEFAULTS = _bcfg.load_bench_config().get("flywheel_gates", {})
 DEFAULT_FORBIDDEN_JSON = PROJECT / "examples" / "sample_forbidden_keys.json"
 DEFAULT_BENCH_CASES_JSON = PROJECT / "examples" / "sample_bench_cases.json"
 
@@ -59,11 +65,11 @@ def _sha256_text(text: str) -> str:
 
 def load_forbidden_index(
     forbidden_json: Path = DEFAULT_FORBIDDEN_JSON,
-    bench_cases_json: Optional[Path] = DEFAULT_BENCH_CASES_JSON,
-) -> Dict[str, Set[str]]:
-    keys: Set[str] = set()
-    ids: Set[str] = set()
-    prompts_norm: Set[str] = set()
+    bench_cases_json: Path | None = DEFAULT_BENCH_CASES_JSON,
+) -> dict[str, set[str]]:
+    keys: set[str] = set()
+    ids: set[str] = set()
+    prompts_norm: set[str] = set()
     if forbidden_json.is_file():
         d = json.loads(forbidden_json.read_text(encoding="utf-8"))
         for c in d.get("cases") or []:
@@ -87,12 +93,12 @@ def load_forbidden_index(
 
 
 def check_prompts_zero_leak(
-    cases: List[Dict[str, Any]],
-    forbidden_idx: Dict[str, Set[str]],
-) -> List[Dict[str, str]]:
-    collisions: List[Dict[str, str]] = []
-    seen_ids: Set[str] = set()
-    seen_prompts: Set[str] = set()
+    cases: list[dict[str, Any]],
+    forbidden_idx: dict[str, set[str]],
+) -> list[dict[str, str]]:
+    collisions: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    seen_prompts: set[str] = set()
     for c in cases:
         cid = str(c.get("id") or "").strip()
         cid_l = cid.lower()
@@ -113,7 +119,7 @@ def check_prompts_zero_leak(
     return collisions
 
 
-def _sorted_issues(judge: Dict[str, Any], max_issues: int = 5) -> List[Dict[str, Any]]:
+def _sorted_issues(judge: dict[str, Any], max_issues: int = 5) -> list[dict[str, Any]]:
     issues = list(judge.get("issues_found") or [])
     issues.sort(
         key=lambda x: (
@@ -127,9 +133,9 @@ def _sorted_issues(judge: Dict[str, Any], max_issues: int = 5) -> List[Dict[str,
 def build_surgical_repair_brief(
     prompt: str,
     track: str,
-    judge_v0: Dict[str, Any],
+    judge_v0: dict[str, Any],
     *,
-    max_issues: int = 4,
+    max_issues: int = int(_FW_DEFAULTS.get("max_repair_issues", 4)),
 ) -> str:
     """Build an on-policy surgical repair instruction from agentic_judge.json."""
     issues = _sorted_issues(judge_v0, max_issues=max_issues)
@@ -165,10 +171,14 @@ def build_surgical_repair_brief(
     return "\n".join(lines)
 
 
-def _select_primary_shots(v0_dir: Path, judge_v0: Dict[str, Any], max_images: int = 3) -> List[str]:
+def _select_primary_shots(
+    v0_dir: Path,
+    judge_v0: dict[str, Any],
+    max_images: int = int(_FW_DEFAULTS.get("max_distilled_images", 3)),
+) -> list[str]:
     """Select up to `max_images` real render images illustrating the top defects."""
-    picked: List[str] = []
-    seen: Set[str] = set()
+    picked: list[str] = []
+    seen: set[str] = set()
     for iss in _sorted_issues(judge_v0, max_issues=5):
         rel = str(iss.get("shot") or "").strip()
         if rel:
@@ -195,7 +205,7 @@ def _select_primary_shots(v0_dir: Path, judge_v0: Dict[str, Any], max_images: in
     return picked
 
 
-def _read_artifact_source(run_dir: Path, track: str) -> Optional[str]:
+def _read_artifact_source(run_dir: Path, track: str) -> str | None:
     names = ["scene.py", "build_scene.py"] if track == "blender" else ["scene.html", "index.html"]
     for name in names:
         for cand in (run_dir / name, run_dir / "workspace" / name):
@@ -204,7 +214,7 @@ def _read_artifact_source(run_dir: Path, track: str) -> Optional[str]:
     return None
 
 
-def _distill_self_critique_thought(judge_v0: Dict[str, Any], track: str) -> str:
+def _distill_self_critique_thought(judge_v0: dict[str, Any], track: str) -> str:
     """Context distillation: convert external judge evidence into first-person Visual Critic <think>.
 
     Strictly omits any mention of external judges, scores, rubrics, or JSON schemas.
@@ -235,6 +245,61 @@ def _format_code_response(thought: str, code: str, track: str) -> str:
     return f"<think>\n{thought}\n</think>\n```{lang}\n{code.rstrip()}\n```"
 
 
+def _build_distilled_samples(
+    *,
+    case_id: str,
+    prompt: str,
+    track: str,
+    code_v0: str,
+    code_v1: str,
+    j0: dict[str, Any],
+    images: list[str],
+    meta: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    thought = _distill_self_critique_thought(j0, track)
+    lang = "python" if track == "blender" else "html"
+    target = "scene.py" if track == "blender" else "scene.html"
+    img_tags = "\n".join("<image>" for _ in images)
+    user_repair_turn = (
+        f"Here are the rendered views of your current draft:\n{img_tags}\n\n"
+        "Critically inspect the lighting, exposure, Cycles/PBR materials, camera framing, and prompt alignment "
+        f"in these renders, then provide the complete upgraded `{target}` resolving every visual defect."
+    )
+    chosen_resp = _format_code_response(thought, code_v1, track)
+    rejected_resp = _format_code_response(
+        "The initial render looks acceptable as-is; keeping the current lighting, material, and framing setup.",
+        code_v0,
+        track,
+    )
+    system_msg = (
+        "You are an expert 3D graphics engineer and technical art director. "
+        "When shown rendered views of your own 3D code, carefully diagnose visual, lighting, material, "
+        "framing, and prompt-alignment defects before applying precise surgical code upgrades."
+    )
+    messages = [
+        {"role": "system", "content": system_msg},
+        {"role": "user", "content": prompt},
+        {"role": "assistant", "content": f"```{lang}\n{code_v0.rstrip()}\n```"},
+        {"role": "user", "content": user_repair_turn},
+        {"role": "assistant", "content": chosen_resp},
+    ]
+    cats = sorted({str(x.get("category", "")) for x in (j0.get("issues_found") or []) if x.get("category")})
+    rft_sample = {
+        "id": f"{case_id}__visual_repair_rft",
+        "messages": messages,
+        "images": images,
+        "meta": {"source": "visual_repair_flywheel", **meta, "categories_fixed": cats},
+    }
+    dpo_sample = {
+        "id": f"{case_id}__visual_repair_dpo",
+        "messages": list(messages),
+        "rejected_response": rejected_resp,
+        "images": images,
+        "meta": {"source": "visual_repair_flywheel", **meta},
+    }
+    return rft_sample, dpo_sample
+
+
 def evaluate_repair_pair(
     *,
     case_id: str,
@@ -242,14 +307,13 @@ def evaluate_repair_pair(
     track: str,
     v0_dir: Path,
     v1_dir: Path,
-    min_delta_aesthetic: float = 1.0,
-    min_delta_overall: float = 0.8,
-    min_v1_aesthetic: float = 7.0,
-    min_v1_overall: float = 7.5,
-) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]], Dict[str, Any]]:
+    min_delta_aesthetic: float = float(_FW_DEFAULTS.get("min_delta_aesthetic", 1.0)),
+    min_delta_overall: float = float(_FW_DEFAULTS.get("min_delta_overall", 0.8)),
+    min_v1_aesthetic: float = float(_FW_DEFAULTS.get("min_v1_aesthetic", 7.0)),
+    min_v1_overall: float = float(_FW_DEFAULTS.get("min_v1_overall", 7.5)),
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, dict[str, Any]]:
     """Validate one (v0, v1) pair and return (rft_sample, dpo_sample, audit_meta)."""
-    j0_path = v0_dir / "agentic_judge.json"
-    j1_path = v1_dir / "agentic_judge.json"
+    j0_path, j1_path = v0_dir / "agentic_judge.json", v1_dir / "agentic_judge.json"
     if not j0_path.is_file() or not j1_path.is_file():
         return None, None, {"case_id": case_id, "accepted": False, "reason": "missing_agentic_judge_json"}
 
@@ -262,31 +326,18 @@ def evaluate_repair_pair(
     if code_v0.strip() == code_v1.strip():
         return None, None, {"case_id": case_id, "accepted": False, "reason": "identical_v0_v1_code"}
 
-    a0 = float(j0.get("aesthetic_lighting") or 0.0)
-    a1 = float(j1.get("aesthetic_lighting") or 0.0)
-    o0 = float(j0.get("overall_score") or 0.0)
-    o1 = float(j1.get("overall_score") or 0.0)
-    p0 = float(j0.get("prompt_alignment") or 0.0)
-    p1 = float(j1.get("prompt_alignment") or 0.0)
-    da = round(a1 - a0, 3)
-    do = round(o1 - o0, 3)
-    dp = round(p1 - p0, 3)
+    a0, a1 = float(j0.get("aesthetic_lighting") or 0.0), float(j1.get("aesthetic_lighting") or 0.0)
+    o0, o1 = float(j0.get("overall_score") or 0.0), float(j1.get("overall_score") or 0.0)
+    p0, p1 = float(j0.get("prompt_alignment") or 0.0), float(j1.get("prompt_alignment") or 0.0)
+    da, do, dp = round(a1 - a0, 3), round(o1 - o0, 3), round(p1 - p0, 3)
 
-    meta = {
-        "case_id": case_id,
-        "track": track,
-        "v0_overall": o0,
-        "v1_overall": o1,
-        "delta_overall": do,
-        "v0_aesthetic": a0,
-        "v1_aesthetic": a1,
-        "delta_aesthetic": da,
-        "v0_alignment": p0,
-        "v1_alignment": p1,
-        "delta_alignment": dp,
+    meta: dict[str, Any] = {
+        "case_id": case_id, "track": track,
+        "v0_overall": o0, "v1_overall": o1, "delta_overall": do,
+        "v0_aesthetic": a0, "v1_aesthetic": a1, "delta_aesthetic": da,
+        "v0_alignment": p0, "v1_alignment": p1, "delta_alignment": dp,
         "v1_hard_defect": bool(j1.get("hard_defect")),
     }
-
     if bool(j1.get("hard_defect")):
         meta.update({"accepted": False, "reason": "v1_has_hard_defect"})
         return None, None, meta
@@ -300,66 +351,15 @@ def evaluate_repair_pair(
         meta.update({"accepted": False, "reason": "overall_regression"})
         return None, None, meta
 
-    images = _select_primary_shots(v0_dir, j0, max_images=3)
+    images = _select_primary_shots(v0_dir, j0)
     if not images:
         meta.update({"accepted": False, "reason": "no_v0_render_images_found"})
         return None, None, meta
 
-    thought = _distill_self_critique_thought(j0, track)
-    lang = "python" if track == "blender" else "html"
-    img_tags = "\n".join("<image>" for _ in images)
-    user_repair_turn = (
-        f"Here are the rendered views of your current draft:\n{img_tags}\n\n"
-        f"Critically inspect the lighting, exposure, Cycles/PBR materials, camera framing, and prompt alignment in these renders, "
-        f"then provide the complete upgraded `{ 'scene.py' if track == 'blender' else 'scene.html' }` resolving every visual defect."
+    rft_sample, dpo_sample = _build_distilled_samples(
+        case_id=case_id, prompt=prompt, track=track, code_v0=code_v0,
+        code_v1=code_v1, j0=j0, images=images, meta=meta,
     )
-
-    chosen_resp = _format_code_response(thought, code_v1, track)
-    rejected_resp = _format_code_response(
-        "The initial render looks acceptable as-is; keeping the current lighting, material, and framing setup.",
-        code_v0,
-        track,
-    )
-
-    system_msg = (
-        "You are an expert 3D graphics engineer and technical art director. "
-        "When shown rendered views of your own 3D code, carefully diagnose visual, lighting, material, "
-        "framing, and prompt-alignment defects before applying precise surgical code upgrades."
-    )
-
-    rft_sample = {
-        "id": f"{case_id}__visual_repair_rft",
-        "messages": [
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": f"```{lang}\n{code_v0.rstrip()}\n```"},
-            {"role": "user", "content": user_repair_turn},
-            {"role": "assistant", "content": chosen_resp},
-        ],
-        "images": images,
-        "meta": {
-            "source": "visual_repair_flywheel",
-            **meta,
-            "categories_fixed": sorted({str(x.get("category", "")) for x in (j0.get("issues_found") or []) if x.get("category")}),
-        },
-    }
-
-    dpo_sample = {
-        "id": f"{case_id}__visual_repair_dpo",
-        "messages": [
-            {"role": "system", "content": system_msg},
-            {"role": "user", "content": prompt},
-            {"role": "assistant", "content": f"```{lang}\n{code_v0.rstrip()}\n```"},
-            {"role": "user", "content": user_repair_turn},
-            {"role": "assistant", "content": chosen_resp},
-        ],
-        "rejected_response": rejected_resp,
-        "images": images,
-        "meta": {
-            "source": "visual_repair_flywheel",
-            **meta,
-        },
-    }
     meta.update({"accepted": True, "reason": "ok", "image_count": len(images)})
     return rft_sample, dpo_sample, meta
 
@@ -402,9 +402,9 @@ def cmd_compile_dataset(args: argparse.Namespace) -> int:
     if collisions:
         raise SystemExit(f"HARD FAIL: benchmark leakage detected in compile-dataset input: {collisions}")
 
-    rft_rows: List[Dict[str, Any]] = []
-    dpo_rows: List[Dict[str, Any]] = []
-    audits: List[Dict[str, Any]] = []
+    rft_rows: list[dict[str, Any]] = []
+    dpo_rows: list[dict[str, Any]] = []
+    audits: list[dict[str, Any]] = []
 
     for item in pairs:
         rft, dpo, meta = evaluate_repair_pair(
@@ -454,7 +454,7 @@ def cmd_compile_dataset(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -477,14 +477,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_comp.add_argument("--out-dir", type=Path, required=True)
     p_comp.add_argument("--forbidden-json", type=Path, default=DEFAULT_FORBIDDEN_JSON)
     p_comp.add_argument("--bench-cases-json", type=Path, default=DEFAULT_BENCH_CASES_JSON)
-    p_comp.add_argument("--min-delta-aesthetic", type=float, default=1.0)
-    p_comp.add_argument("--min-delta-overall", type=float, default=0.8)
-    p_comp.add_argument("--min-v1-aesthetic", type=float, default=7.0)
-    p_comp.add_argument("--min-v1-overall", type=float, default=7.5)
+    p_comp.add_argument("--min-delta-aesthetic", type=float, default=float(_FW_DEFAULTS.get("min_delta_aesthetic", 1.0)))
+    p_comp.add_argument("--min-delta-overall", type=float, default=float(_FW_DEFAULTS.get("min_delta_overall", 0.8)))
+    p_comp.add_argument("--min-v1-aesthetic", type=float, default=float(_FW_DEFAULTS.get("min_v1_aesthetic", 7.0)))
+    p_comp.add_argument("--min-v1-overall", type=float, default=float(_FW_DEFAULTS.get("min_v1_overall", 7.5)))
     p_comp.set_defaults(func=cmd_compile_dataset)
 
     args = ap.parse_args(argv)
-    return int(args.func(args))
+    return args.func(args)
 
 
 if __name__ == "__main__":
